@@ -1339,29 +1339,29 @@
 })();
 </script>
 <script>
-/* Start the education logos when the section reaches the lower half of the viewport. */
+/* Start the education logos when the section reaches the upper half of the viewport. */
 (() => {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   const section = document.getElementById('education');
   let observer;
 
-  function observeLowerHalf() {
+  function observeUpperHalf() {
     observer?.disconnect();
     observer = new IntersectionObserver((entries, currentObserver) => {
       if (currentObserver !== observer || !entries.some(entry => entry.isIntersecting)) return;
 
       observer.disconnect();
-      window.removeEventListener('resize', observeLowerHalf);
+      window.removeEventListener('resize', observeUpperHalf);
       for (const logo of section.querySelectorAll('[data-animated-src]')) {
         logo.src = logo.dataset.animatedSrc;
       }
-    }, { rootMargin: `-${window.innerHeight / 2}px 0px 0px` });
+    }, { rootMargin: `0px 0px -${window.innerHeight / 2}px 0px` });
     observer.observe(section);
   }
 
-  observeLowerHalf();
-  window.addEventListener('resize', observeLowerHalf);
+  observeUpperHalf();
+  window.addEventListener('resize', observeUpperHalf);
 })();
 </script>
 <script>
