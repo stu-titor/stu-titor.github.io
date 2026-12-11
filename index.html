@@ -64,9 +64,7 @@
     inset: 0 0 auto;
     height: env(safe-area-inset-top, 0px);
     z-index: 10;
-    background: rgba(13, 9, 4, 0.78);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background: var(--surface);
   }
   ::selection { background: var(--amber); color: var(--bg); }
   img { max-width: 100%; }
@@ -98,9 +96,7 @@
     position: sticky;
     top: env(safe-area-inset-top, 0px);
     z-index: 20;
-    background: rgba(13, 9, 4, 0.78);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
+    background: var(--surface);
     border-bottom: 1px solid var(--line);
     font-size: 14px;
   }
@@ -330,20 +326,18 @@
     border: 2px solid var(--amber);
   }
   .commit:first-child::before { background: var(--amber); }
-  .commit .when { 
-    margin: 0 0 0.25rem; 
-    font: 500 0.8125rem/1.5 var(--mono); 
-    color: var(--muted); }
-  .commit h3 { 
-    margin: 0 0 0rem; 
-    font: 500 0.9375rem/1.45 
-    var(--display); 
-    letter-spacing: -0.01em; 
-    color: var(--text); 
+  .commit .when {
+    margin: 0 0 0.25rem;
+    font: 500 0.8125rem/1.5 var(--mono);
+    color: var(--muted);
   }
-  .commit .org{
-    margin: 0 0 0.8rem;
+  .commit h3 {
+    margin: 0;
+    font: 500 0.9375rem/1.45 var(--display);
+    letter-spacing: -0.01em;
+    color: var(--text);
   }
+  .commit .org { margin: 0 0 0.8rem; }
   .commit p { margin: 0; max-width: 62ch; }
 
   /* Contact */
@@ -457,11 +451,9 @@
     color-scheme: light;
   }
   :root[data-style="dorfic"] body { font-size: 17px; line-height: 1.6; overflow-x: clip; }
-  :root[data-style="dorfic"] body::before { background: rgba(255, 255, 255, 0.86); }
   :root[data-style="dorfic"] ::selection { background: var(--orange); color: var(--charcoal); }
 
   :root[data-style="dorfic"] .bar {
-    background: rgba(255, 255, 255, 0.86);
     border-top: 3px solid var(--orange);
     border-bottom: 1px solid var(--line);
   }
@@ -504,43 +496,25 @@
   :root[data-style="dorfic"] .bar kbd { color: inherit; border-color: currentColor; border-radius: 0; font-family: "IBM Plex Mono", ui-monospace, monospace; }
 
   :root[data-style="dorfic"] .hero {
+    --hero-img: url("assets/hero.webp");
     position: relative;
+    isolation: isolate;
     padding: clamp(5rem, 12vw, 8.5rem) clamp(1.25rem, 4vw, 2.5rem) clamp(4.5rem, 9vw, 7rem) calc(clamp(1.25rem, 4vw, 2.5rem) + clamp(0.75rem, 2.5vw, 2rem));
   }
-  :root[data-style="dorfic"] .hero > * { position: relative; z-index: 1; }
   :root[data-style="dorfic"] .hero::before {
     content: "";
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 100vw;
-    transform: translateX(-50%);
-    background-image:
-      linear-gradient(rgba(26, 30, 40, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(26, 30, 40, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(247, 247, 244, 0.97) 0%, rgba(247, 247, 244, 0.9) 38%, rgba(247, 247, 244, 0.5) 72%, rgba(247, 247, 244, 0.25) 100%),
-      linear-gradient(rgba(255, 102, 0, 0.05), rgba(255, 102, 0, 0.05)),
-      var(--hero-img);
-    background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%, cover;
-    background-position: center top, center top, 0 0, 0 0, center 30%;
-    background-repeat: repeat, repeat, no-repeat, no-repeat, no-repeat;
-    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent);
-    mask-image: linear-gradient(to bottom, #000 72%, transparent);
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
     pointer-events: none;
-    z-index: 0;
+    background:
+      linear-gradient(to bottom, transparent 72%, var(--bg)),
+      linear-gradient(rgba(26, 30, 40, 0.06) 1px, transparent 1px) center top / 40px 40px,
+      linear-gradient(90deg, rgba(26, 30, 40, 0.06) 1px, transparent 1px) center top / 40px 40px,
+      var(--hero-img) center 30% / cover no-repeat;
   }
-  :root[data-style="dorfic"] .hero { --hero-img: url("assets/hero.webp"); }
   @media (max-width: 900px) {
     :root[data-style="dorfic"] .hero { --hero-img: url("assets/hero-narrow.webp"); }
-    :root[data-style="dorfic"] .hero::before {
-      background-image:
-        linear-gradient(rgba(26, 30, 40, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(26, 30, 40, 0.06) 1px, transparent 1px),
-        linear-gradient(rgba(247, 247, 244, 0.9), rgba(247, 247, 244, 0.9)),
-        linear-gradient(rgba(255, 102, 0, 0.05), rgba(255, 102, 0, 0.05)),
-        var(--hero-img);
-    }
   }
   :root[data-style="dorfic"] .hero-name {
     font: 800 clamp(3.25rem, 9vw, 7.5rem)/0.92 var(--terminal);
@@ -738,7 +712,7 @@
   /* Projects: stacked vertically, one per row, at every width */
   :root[data-style="dorfic"] .proj-grid { grid-template-columns: minmax(0, 1fr); }
 
-  /* UT Austin longhorn beside the degree entry */
+  /* Education logos */
   .edu-seal {
     float: right;
     width: clamp(134px, 18vw, 230px);
@@ -913,7 +887,7 @@
       <li class="commit">
         <img class="edu-seal" src="assets/ut-austin-still.webp" data-animated-src="assets/ut-austin.webp" loading="lazy" decoding="async" width="644" height="336" alt="University of Texas at Austin longhorn logo">
         <p class="when">Expected May 2028</p>
-        <p class = "org"><strong>The University of Texas at Austin</strong></p>
+        <p class="org"><strong>The University of Texas at Austin</strong></p>
         <h3>B.S. in Computer Science</h3>
         <p>Minor in Statistics and Data Science. GPA 3.63.</p>
         <p style="margin-top: 0.5rem">Completed coursework includes Principles of Computer Systems (OS), Computer Organization and Architecture, Data Structures, Discrete Math, Probability and Statistics, and Data Science.</p>
@@ -921,7 +895,7 @@
       <li class="commit">
         <img class="edu-seal" src="assets/indeed-still.webp" data-animated-src="assets/indeed.webp" loading="lazy" decoding="async" width="744" height="200" alt="Indeed logo">
         <p class="when">Summer 2027</p>
-        <p class = "org"><strong>Indeed</strong></p>
+        <p class="org"><strong>Indeed</strong></p>
         <h3>Software Engineering Intern</h3>
         <p>Will be building software projects alongside a team.</p>
       </li>
