@@ -911,7 +911,7 @@
     <h2 class="cmd" id="exp-h">Education &amp; Experience</h2>
     <ol class="log">
       <li class="commit">
-        <img class="edu-seal" src="assets/ut-austin.webp" loading="lazy" decoding="async" width="644" height="336" alt="University of Texas at Austin longhorn logo">
+        <img class="edu-seal" src="assets/ut-austin-still.webp" data-animated-src="assets/ut-austin.webp" loading="lazy" decoding="async" width="644" height="336" alt="University of Texas at Austin longhorn logo">
         <p class="when">Expected May 2028</p>
         <p class = "org"><strong>The University of Texas at Austin</strong></p>
         <h3>B.S. in Computer Science</h3>
@@ -919,7 +919,7 @@
         <p style="margin-top: 0.5rem">Completed coursework includes Principles of Computer Systems (OS), Computer Organization and Architecture, Data Structures, Discrete Math, Probability and Statistics, and Data Science.</p>
       </li>
       <li class="commit">
-        <img class="edu-seal" src="assets/indeed.webp" loading="lazy" decoding="async" width="744" height="200" alt="Indeed logo">
+        <img class="edu-seal" src="assets/indeed-still.webp" data-animated-src="assets/indeed.webp" loading="lazy" decoding="async" width="744" height="200" alt="Indeed logo">
         <p class="when">Summer 2027</p>
         <p class = "org"><strong>Indeed</strong></p>
         <h3>Software Engineering Intern</h3>
@@ -1336,6 +1336,32 @@
     e.preventDefault();
     toggleShell();
   });
+})();
+</script>
+<script>
+/* Start the education logos when the section reaches the lower half of the viewport. */
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const section = document.getElementById('education');
+  let observer;
+
+  function observeLowerHalf() {
+    observer?.disconnect();
+    observer = new IntersectionObserver((entries, currentObserver) => {
+      if (currentObserver !== observer || !entries.some(entry => entry.isIntersecting)) return;
+
+      observer.disconnect();
+      window.removeEventListener('resize', observeLowerHalf);
+      for (const logo of section.querySelectorAll('[data-animated-src]')) {
+        logo.src = logo.dataset.animatedSrc;
+      }
+    }, { rootMargin: `-${window.innerHeight / 2}px 0px 0px` });
+    observer.observe(section);
+  }
+
+  observeLowerHalf();
+  window.addEventListener('resize', observeLowerHalf);
 })();
 </script>
 <script>
