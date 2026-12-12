@@ -328,6 +328,45 @@
   });
 })();
 
+/* Fade each section in once at least a quarter of it is visible. */
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+
+  const revealThreshold = 0.25;
+  const pendingSections = new Set(document.querySelectorAll('main > .sec'));
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio >= revealThreshold) {
+        entry.target.classList.add('section-revealed');
+        showSection(entry.target);
+      }
+    }
+  }, { threshold: revealThreshold });
+
+  function showSection(section) {
+    section.classList.remove('awaiting-reveal');
+    observer.unobserve(section);
+    pendingSections.delete(section);
+    if (pendingSections.size === 0) window.removeEventListener('resize', showOversizedSections);
+  }
+
+  function showOversizedSections() {
+    const viewportHeight = document.documentElement.clientHeight;
+    for (const section of pendingSections) {
+      if (section.getBoundingClientRect().height * revealThreshold > viewportHeight) {
+        showSection(section);
+      }
+    }
+  }
+
+  for (const section of pendingSections) {
+    section.classList.add('awaiting-reveal');
+    observer.observe(section);
+  }
+  window.addEventListener('resize', showOversizedSections);
+  showOversizedSections();
+})();
+
 /* Start the education logos when the section reaches the upper half of the viewport. */
 (() => {
   if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;

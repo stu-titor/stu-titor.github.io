@@ -200,6 +200,11 @@
     .sec > *, .sec > .cmd { grid-column: 1; }
     .sec > .cmd { grid-row: auto; position: static; margin-bottom: 1.75rem; font-size: 1.5rem; }
   }
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .sec.section-revealed { transition: opacity 1s ease-out; }
+    .sec.awaiting-reveal:not(:focus-within) { opacity: 0; }
+    .sec:focus-within { transition: none; }
+  }
   /* Projects */
   .proj-grid {
     display: grid;
