@@ -19,8 +19,7 @@
     name: card.querySelector('.win-title').textContent.trim(),
     lang: Array.from(card.querySelectorAll('.win-tag'), tag => tag.textContent.trim()).join(', '),
     description: card.querySelector('.project-description').textContent.trim(),
-    highlights: Array.from(card.querySelectorAll('.meter-num, .meter-label, .flow'),
-      detail => detail.textContent.trim()).join(' '),
+    highlights: card.dataset.highlight ?? card.querySelector('.flow')?.textContent.trim(),
     stack: card.querySelector('.meta').textContent.trim(),
     url: card.querySelector('.src a').href
   }));
@@ -331,7 +330,7 @@
 /* Reveal the hero on load and the other sections as they scroll into view. */
 (() => {
   const motion = matchMedia('screen and (prefers-reduced-motion: no-preference)');
-  const sectionLines = '.cmd, .commit > *, .win-title, .win > .win-tags, .win > .win-tag, .win p, .meter-track, ' +
+  const sectionLines = '.cmd, .commit > *, .win-title, .win > .win-tags, .win > .win-tag, .win p, ' +
     '.project-logo, .contact-lead, .icon-links, .contact-email';
   const pendingSections = new Set(document.querySelectorAll('main > .sec'));
   let observer;
