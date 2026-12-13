@@ -332,7 +332,7 @@
 (() => {
   const motion = matchMedia('screen and (prefers-reduced-motion: no-preference)');
   const sectionLines = '.cmd, .commit > *, .win-title, .win > .win-tags, .win > .win-tag, .win p, .meter-track, ' +
-    '.contact-lead, .icon-links, .contact-email';
+    '.project-logo, .contact-lead, .icon-links, .contact-email';
   const pendingSections = new Set(document.querySelectorAll('main > .sec'));
   let observer;
   let shortSectionObserver;

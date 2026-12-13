@@ -255,6 +255,26 @@
   .win .src { margin: auto 0 0; padding-top: 0.25rem; }
   .win .src a { display: inline-flex; align-items: center; min-height: 44px; font-size: 0.875rem; font-weight: 500; }
 
+  .win--with-logo { --project-logo-size: clamp(4.5rem, 8vw, 7rem); }
+  .win--with-logo p { padding-inline-end: calc(var(--project-logo-size) + 1.5rem); }
+  .project-logo {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 1.5rem;
+    width: var(--project-logo-size);
+    height: auto;
+    transform: translateY(-50%);
+  }
+  @media (max-width: 700px) {
+    .win--with-logo { --project-logo-size: 2.5rem; }
+    .win--with-logo p:not(.src) { padding-inline-end: 0; }
+    .project-logo {
+      inset-block-start: auto;
+      inset-block-end: 1.5rem;
+      transform: none;
+    }
+  }
+
   .win-lead {
     grid-column: 1 / -1;
     display: grid;
