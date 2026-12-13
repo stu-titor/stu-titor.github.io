@@ -328,43 +328,44 @@
   });
 })();
 
-/* Fade each section in once at least a quarter of it is visible. */
+/* Fade each section in once it covers half the viewport height. */
 (() => {
   if (!('IntersectionObserver' in window)) return;
 
-  const revealThreshold = 0.25;
   const pendingSections = new Set(document.querySelectorAll('main > .sec'));
-  const observer = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (entry.intersectionRatio >= revealThreshold) {
-        entry.target.classList.add('section-revealed');
-        showSection(entry.target);
-      }
-    }
-  }, { threshold: revealThreshold });
+  let observer;
 
-  function showSection(section) {
-    section.classList.remove('awaiting-reveal');
-    observer.unobserve(section);
-    pendingSections.delete(section);
-    if (pendingSections.size === 0) window.removeEventListener('resize', showOversizedSections);
-  }
+  function observeSections() {
+    observer?.disconnect();
+    const revealHeight = document.documentElement.clientHeight / 2;
 
-  function showOversizedSections() {
-    const viewportHeight = document.documentElement.clientHeight;
-    for (const section of pendingSections) {
-      if (section.getBoundingClientRect().height * revealThreshold > viewportHeight) {
-        showSection(section);
+    // A section at least this tall covers half the viewport when it reaches the center line.
+    observer = new IntersectionObserver((entries, currentObserver) => {
+      if (currentObserver !== observer) return;
+
+      for (const entry of entries) {
+        const section = entry.target;
+        if (entry.boundingClientRect.height >= revealHeight) {
+          if (!entry.isIntersecting) continue;
+          section.classList.add('section-revealed');
+        }
+
+        section.classList.remove('awaiting-reveal');
+        observer.unobserve(section);
+        pendingSections.delete(section);
       }
-    }
+
+      if (pendingSections.size === 0) window.removeEventListener('resize', observeSections);
+    }, { rootMargin: `-${revealHeight}px 0px` });
+
+    for (const section of pendingSections) observer.observe(section);
   }
 
   for (const section of pendingSections) {
     section.classList.add('awaiting-reveal');
-    observer.observe(section);
   }
-  window.addEventListener('resize', showOversizedSections);
-  showOversizedSections();
+  window.addEventListener('resize', observeSections);
+  observeSections();
 })();
 
 /* Start the education logos when the section reaches the upper half of the viewport. */
