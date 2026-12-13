@@ -328,39 +328,135 @@
   });
 })();
 
-/* Fade each section in once it covers half the viewport height. */
+/* Reveal the hero on load and the other sections as they scroll into view. */
 (() => {
-  if (!('IntersectionObserver' in window)) return;
-
+  const motion = matchMedia('screen and (prefers-reduced-motion: no-preference)');
+  const sectionLines = '.cmd, .commit > *, .win-title, .win > .win-tags, .win > .win-tag, .win p, .meter-track, ' +
+    '.contact-lead, .icon-links, .contact-email';
   const pendingSections = new Set(document.querySelectorAll('main > .sec'));
   let observer;
+  let shortSectionObserver;
+
+  function measureWrappedText(element) {
+    const text = (element.querySelector(':scope > strong:only-child') || element).firstChild;
+    if (text?.nodeType !== Node.TEXT_NODE || text.nextSibling) return null;
+
+    const length = text.length;
+    const range = document.createRange();
+    range.selectNodeContents(text);
+
+    function crossesLine() {
+      const rects = range.getClientRects();
+      return rects.length > 1 && rects[0].top !== rects[rects.length - 1].top;
+    }
+
+    const breaks = [];
+    let start = 0;
+    while (crossesLine()) {
+      // Find the longest prefix that still fits on the current line.
+      let low = start + 1;
+      let high = length - 1;
+      while (low < high) {
+        const middle = Math.ceil((low + high) / 2);
+        range.setEnd(text, middle);
+        if (crossesLine()) high = middle - 1;
+        else low = middle;
+      }
+      breaks.push(low);
+      start = low;
+      range.setStart(text, start);
+      range.setEnd(text, length);
+    }
+
+    if (breaks.length === 0) return null;
+    breaks.push(length);
+    return { text, breaks };
+  }
+
+  function splitWrappedText({ text, breaks }, restoreText) {
+    // Inline spans let the original text keep its layout while each line moves.
+    let start = 0;
+    const spans = breaks.map(end => {
+      const span = document.createElement('span');
+      span.className = 'reveal-text';
+      span.textContent = text.data.slice(start, end);
+      start = end;
+      return span;
+    });
+    text.replaceWith(...spans);
+    restoreText.push(() => {
+      spans[0].replaceWith(text);
+      spans.slice(1).forEach(span => span.remove());
+    });
+    return spans;
+  }
+
+  function revealContent(container, selector) {
+    container.classList.remove('awaiting-reveal');
+    if (!motion.matches || container.matches(':focus-within')) return;
+
+    const restoreText = [];
+    // Read every line break before changing any text nodes to avoid repeated layout.
+    const measured = Array.from(container.querySelectorAll(selector), element => ({
+      element, wrapped: measureWrappedText(element)
+    }));
+    const lines = measured.flatMap(({ element, wrapped }) =>
+      wrapped ? splitWrappedText(wrapped, restoreText) : [element]
+    );
+    lines.forEach((line, index) => {
+      line.classList.add('reveal-line');
+      line.style.setProperty('--reveal-delay', `${index * 40}ms`);
+    });
+
+    const lastLine = lines[lines.length - 1];
+    function finish() {
+      container.classList.remove('section-revealed');
+      container.removeEventListener('focusin', finish);
+      lastLine.removeEventListener('animationend', finish);
+      lastLine.removeEventListener('animationcancel', finish);
+      for (const line of lines) {
+        line.classList.remove('reveal-line');
+        line.style.removeProperty('--reveal-delay');
+      }
+      restoreText.forEach(restore => restore());
+    }
+    container.addEventListener('focusin', finish);
+    lastLine.addEventListener('animationend', finish);
+    lastLine.addEventListener('animationcancel', finish);
+    container.classList.add('section-revealed');
+  }
+
+  function revealIntersectingSections(entries, currentObserver) {
+    if (currentObserver !== observer && currentObserver !== shortSectionObserver) return;
+
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      revealContent(entry.target, sectionLines);
+      currentObserver.unobserve(entry.target);
+      pendingSections.delete(entry.target);
+    }
+
+    if (pendingSections.size === 0) window.removeEventListener('resize', observeSections);
+  }
 
   function observeSections() {
     observer?.disconnect();
+    shortSectionObserver?.disconnect();
     const revealHeight = document.documentElement.clientHeight / 2;
 
-    // A section at least this tall covers half the viewport when it reaches the center line.
-    observer = new IntersectionObserver((entries, currentObserver) => {
-      if (currentObserver !== observer) return;
+    // A short section may never reach the center line before the page ends.
+    observer = new IntersectionObserver(revealIntersectingSections, { rootMargin: `-${revealHeight}px 0px` });
+    shortSectionObserver = new IntersectionObserver(revealIntersectingSections);
 
-      for (const entry of entries) {
-        const section = entry.target;
-        if (entry.boundingClientRect.height >= revealHeight) {
-          if (!entry.isIntersecting) continue;
-          section.classList.add('section-revealed');
-        }
-
-        section.classList.remove('awaiting-reveal');
-        observer.unobserve(section);
-        pendingSections.delete(section);
-      }
-
-      if (pendingSections.size === 0) window.removeEventListener('resize', observeSections);
-    }, { rootMargin: `-${revealHeight}px 0px` });
-
-    for (const section of pendingSections) observer.observe(section);
+    for (const section of pendingSections) {
+      const targetObserver = section.getBoundingClientRect().height >= revealHeight ? observer : shortSectionObserver;
+      targetObserver.observe(section);
+    }
   }
 
+  revealContent(document.querySelector('main > .hero'), '.hero-name, .hero-tag, .hero-links, .hero-hint');
+
+  if (!('IntersectionObserver' in window)) return;
   for (const section of pendingSections) {
     section.classList.add('awaiting-reveal');
   }
